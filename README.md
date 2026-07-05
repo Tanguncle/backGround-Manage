@@ -16,13 +16,13 @@
 
 ```bash
 # 安装依赖
-npm install
+yarn 
 
 # 启动开发服务器（默认 http://localhost:5173）
-npm run dev
+yarn run dev
 
 # 构建生产版本
-npm run build
+yarn run build
 ```
 
 ## 🔑 OAuth 配置（可选）
@@ -61,12 +61,12 @@ saas-collab-app/
 
 ## 🎨 设计令牌
 
-| Token | Value |
-|-------|-------|
-| 主色 | Indigo 600 `#4f46e5` |
-| 字体 | Inter |
-| 圆角 | 6/8/12/16px |
-| 阴影 | soft / card / pop |
+| Token | Value                 |
+| ----- | --------------------- |
+| 主色  | Indigo 600`#4f46e5` |
+| 字体  | Inter                 |
+| 圆角  | 6/8/12/16px           |
+| 阴影  | soft / card / pop     |
 
 ---
 

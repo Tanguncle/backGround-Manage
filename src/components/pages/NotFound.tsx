@@ -6,18 +6,15 @@ export default function NotFound() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 px-8 text-center dark:bg-neutral-950">
-      {/* 404 大字 */}
       <div className="mb-6 text-8xl font-bold text-neutral-200 dark:text-neutral-800">
         404
       </div>
 
-      {/* 描述 */}
       <h1 className="mb-2 text-2xl font-bold">页面未找到</h1>
       <p className="mb-8 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
         你访问的页面可能已被删除、移动，或从未存在。
       </p>
 
-      {/* 操作按钮 */}
       <div className="flex items-center gap-3">
         <button
           onClick={() => navigate(-1)}

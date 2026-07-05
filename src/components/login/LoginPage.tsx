@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, AlertCircle, FolderKanban, Mail } from 'lucide-react'
-import { useAuthStore } from '../../store/useStore'
-import { loginWithGoogle, loginWithGitHub } from '../../lib/auth'
+import { loginWithGoogle, loginWithGitHub, hasGoogleOAuth, hasGitHubOAuth } from '../../lib/auth'
+
+type LoadingProvider = 'google' | 'github' | null
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const login = useAuthStore((s) => s.login)
 
-  const [loading, setLoading] = useState(null) // 'google' | 'github' | null
+  const [loading, setLoading] = useState<LoadingProvider>(null)
   const [error, setError] = useState('')
 
   const handleGoogle = async () => {
@@ -18,7 +18,7 @@ export default function LoginPage() {
       await loginWithGoogle()
       navigate('/app')
     } catch (e) {
-      setError(e.message || 'Google 登录失败')
+      setError(e instanceof Error ? e.message : 'Google 登录失败')
     } finally {
       setLoading(null)
     }
@@ -32,9 +32,8 @@ export default function LoginPage() {
       if (result) {
         navigate('/app')
       }
-      // 如果是真实 OAuth，会跳转到 GitHub，这里不会执行
     } catch (e) {
-      setError(e.message || 'GitHub 登录失败')
+      setError(e instanceof Error ? e.message : 'GitHub 登录失败')
     } finally {
       setLoading(null)
     }
@@ -42,13 +41,10 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen">
-      {/* 左侧品牌区 */}
       <div className="relative hidden w-[55%] flex-col justify-between overflow-hidden bg-gradient-to-br from-accent-600 via-accent-700 to-indigo-900 p-12 text-white md:flex">
-        {/* 装饰圆 */}
         <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-white/10 blur-xl" />
 
-        {/* Logo */}
         <div className="relative flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
             <FolderKanban className="h-5 w-5" />
@@ -56,7 +52,6 @@ export default function LoginPage() {
           <span className="text-lg font-semibold">CollabDeck</span>
         </div>
 
-        {/* 主张 */}
         <div className="relative">
           <h2 className="mb-3 text-4xl font-bold leading-tight">
             让团队协作<br />回归简单
@@ -66,7 +61,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* 社会证明 */}
         <div className="relative flex items-center gap-2 text-sm text-white/70">
           <div className="flex -space-x-2">
             <div className="h-7 w-7 rounded-full border-2 border-accent-700 bg-white/30" />
@@ -77,10 +71,8 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* 右侧登录卡片 */}
-      <div className="flex flex-1 items-center justify-center bg-white p-8 dark:bg-neutral-900">
+      <div className="glass-card flex flex-1 items-center justify-center bg-white p-8 dark:bg-neutral-900">
         <div className="w-full max-w-sm">
-          {/* 移动端 Logo */}
           <div className="mb-8 flex items-center justify-center gap-2 md:hidden">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-600 text-white">
               <FolderKanban className="h-5 w-5" />
@@ -91,7 +83,6 @@ export default function LoginPage() {
           <h3 className="text-2xl font-bold">欢迎回来 👋</h3>
           <p className="mb-6 text-sm text-neutral-500 dark:text-neutral-400">使用你的社交账户继续</p>
 
-          {/* 错误提示 */}
           {error && (
             <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300 animate-fade-in">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -99,7 +90,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Google 登录 */}
           <button
             onClick={handleGoogle}
             disabled={loading !== null}
@@ -118,7 +108,6 @@ export default function LoginPage() {
             {loading === 'google' ? '登录中...' : '使用 Google 继续'}
           </button>
 
-          {/* GitHub 登录 */}
           <button
             onClick={handleGitHub}
             disabled={loading !== null}
@@ -134,25 +123,22 @@ export default function LoginPage() {
             {loading === 'github' ? '登录中...' : '使用 GitHub 继续'}
           </button>
 
-          {/* 分隔线 */}
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
             <span className="text-xs text-neutral-400">或</span>
             <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
           </div>
 
-          {/* 邮箱占位 */}
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
             <input
               type="email"
               disabled
               placeholder="邮箱登录即将开放"
-              className="h-11 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-400 cursor-not-allowed dark:border-neutral-800 dark:bg-neutral-800/50"
+              className="glass-input h-11 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-400 cursor-not-allowed dark:border-neutral-800 dark:bg-neutral-800/50"
             />
           </div>
 
-          {/* 条款 */}
           <p className="mt-6 text-center text-xs text-neutral-400">
             继续即代表同意{' '}
             <a className="text-accent-600 underline">《服务条款》</a>
@@ -160,10 +146,11 @@ export default function LoginPage() {
             <a className="text-accent-600 underline">《隐私政策》</a>
           </p>
 
-          {/* Mock 提示 */}
-          <p className="mt-4 text-center text-xs text-neutral-300 dark:text-neutral-600">
-            未配置 OAuth Client ID，将使用 Mock 模式登录
-          </p>
+          {(!hasGoogleOAuth || !hasGitHubOAuth) && (
+            <p className="mt-4 text-center text-xs text-neutral-300 dark:text-neutral-600">
+              未配置 OAuth Client ID，将使用 Mock 模式登录
+            </p>
+          )}
         </div>
       </div>
     </div>

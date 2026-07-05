@@ -1,31 +1,14 @@
 import { NavLink } from 'react-router-dom'
-import {
-  LayoutDashboard,
-  FolderKanban,
-  CheckSquare,
-  Calendar,
-  FileText,
-  Users,
-  ChevronLeft,
-  ChevronRight,
-  Menu,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, FolderKanban } from 'lucide-react'
 import { useUIStore, useAuthStore } from '../../store/useStore'
+import { MENU_ITEMS } from '../../config/navigation'
+import type { User, MenuItem } from '../../types'
 import UserMenu from './UserMenu'
 import SettingsMenu from './SettingsMenu'
 
-/** 菜单配置 */
-const MENU_ITEMS = [
-  { to: '/app', label: '工作台', icon: LayoutDashboard, end: true },
-  { to: '/app/projects', label: '项目', icon: FolderKanban },
-  { to: '/app/tasks', label: '任务', icon: CheckSquare },
-  { to: '/app/calendar', label: '日历', icon: Calendar },
-  { to: '/app/documents', label: '文档', icon: FileText },
-  { to: '/app/team', label: '团队', icon: Users },
-]
+interface CollapsedItemProps extends MenuItem {}
 
-/** 折叠态菜单项 */
-function CollapsedItem({ to, label, icon: Icon, end }) {
+function CollapsedItem({ to, label, icon: Icon, end }: CollapsedItemProps) {
   return (
     <div className="group relative">
       <NavLink
@@ -48,7 +31,6 @@ function CollapsedItem({ to, label, icon: Icon, end }) {
           </>
         )}
       </NavLink>
-      {/* Tooltip */}
       <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-100 group-hover:opacity-100 dark:bg-neutral-700">
         {label}
       </span>
@@ -56,8 +38,11 @@ function CollapsedItem({ to, label, icon: Icon, end }) {
   )
 }
 
-/** 展开态菜单项 */
-function ExpandedItem({ to, label, icon: Icon, end, badge }) {
+interface ExpandedItemProps extends MenuItem {
+  badge?: string
+}
+
+function ExpandedItem({ to, label, icon: Icon, end, badge }: ExpandedItemProps) {
   return (
     <NavLink
       to={to}
@@ -97,7 +82,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* 移动端遮罩 */}
       {mobileSidebarOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/40 md:hidden"
@@ -106,13 +90,12 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`${
+        className={`glass-sidebar ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } fixed inset-y-0 left-0 z-40 flex flex-col border-r border-neutral-200 bg-neutral-50 transition-transform duration-200 dark:border-neutral-800 dark:bg-neutral-950 md:relative md:translate-x-0 ${
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
-        {/* 顶部 Logo + 折叠按钮 */}
         <div className="flex h-14 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600 text-white">
@@ -139,7 +122,6 @@ export default function Sidebar() {
           )}
         </div>
 
-        {/* 菜单 */}
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-2">
           {MENU_ITEMS.map((item) =>
             collapsed ? (
@@ -150,7 +132,6 @@ export default function Sidebar() {
           )}
         </nav>
 
-        {/* 底部用户区 */}
         <div className="border-t border-neutral-200 p-2 dark:border-neutral-800">
           <div className={`flex items-center gap-2 ${collapsed ? 'flex-col' : ''}`}>
             <UserMenu collapsed={collapsed} user={user} />

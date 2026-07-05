@@ -1,63 +1,17 @@
 import { useState } from 'react'
 import { useAuthStore } from '../../store/useStore'
-import {
-  FolderKanban,
-  CheckSquare,
-  Calendar,
-  FileText,
-  TrendingUp,
-  TrendingDown,
-  ArrowRight,
-  Clock,
-  CheckCircle2,
-  Circle,
-} from 'lucide-react'
-
-const STATS = [
-  { label: '进行中项目', value: '8', trend: 'up', change: '2 较上周', icon: FolderKanban, color: 'accent' },
-  { label: '待办任务', value: '23', trend: 'up', change: '5 较昨日', icon: CheckSquare, color: 'amber' },
-  { label: '今日会议', value: '2', trend: 'neutral', change: '下一场 14:00', icon: Calendar, color: 'emerald' },
-  { label: '未读文档', value: '6', trend: 'neutral', change: '3 份需评审', icon: FileText, color: 'sky' },
-]
-
-const TODAY_TASKS = [
-  { id: 1, title: '完成 Q3 路线图评审文档', priority: 'high', done: false },
-  { id: 2, title: '回复客户反馈邮件', priority: 'medium', done: true },
-  { id: 3, title: '前端组件库重构 - 第二阶段', priority: 'medium', done: false, tag: '设计' },
-  { id: 4, title: '与产品同步本周进度', priority: 'low', done: false },
-  { id: 5, title: '更新 API 文档', priority: 'low', done: false, tag: '文档' },
-]
-
-const ACTIVITIES = [
-  { id: 1, user: 'Alice', action: '完成了任务「设计登录页原型」', time: '10 分钟前' },
-  { id: 2, user: 'Bob', action: '在项目「CollabDeck v2」中新建了 3 个任务', time: '1 小时前' },
-  { id: 3, user: 'Carol', action: '上传了文档「Q3 产品规划」', time: '3 小时前' },
-  { id: 4, user: 'David', action: '评论了任务「API 接口设计」', time: '5 小时前' },
-  { id: 5, user: 'Eve', action: '加入了团队', time: '昨天' },
-]
-
-const COLOR_MAP = {
-  accent: 'bg-accent-50 dark:bg-accent-900/30 text-accent-600',
-  amber: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600',
-  emerald: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600',
-  sky: 'bg-sky-50 dark:bg-sky-900/30 text-sky-600',
-}
-
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 6) return '凌晨好'
-  if (hour < 9) return '早上好'
-  if (hour < 12) return '上午好'
-  if (hour < 14) return '中午好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
-}
+import { ArrowRight, Clock, CheckCircle2, Circle, TrendingUp } from 'lucide-react'
+import { getGreeting } from '../../utils/helpers'
+import { COLOR_STYLES } from '../../utils/colors'
+import { STATS, TODAY_TASKS, ACTIVITIES } from '../../data/dashboardData'
+import type { TodayTask } from '../../types'
+import Card from '../ui/Card'
 
 export default function Dashboard() {
   const user = useAuthStore((s) => s.user)
-  const [tasks, setTasks] = useState(TODAY_TASKS)
+  const [tasks, setTasks] = useState<TodayTask[]>(TODAY_TASKS)
 
-  const toggleTask = (id) => {
+  const toggleTask = (id: number) => {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))
   }
 
@@ -66,7 +20,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* 欢迎条 */}
       <div>
         <h1 className="text-2xl font-bold">
           {getGreeting()}，{userName} 👋
@@ -76,48 +29,34 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {/* 统计卡片 */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {STATS.map((stat) => {
           const Icon = stat.icon
+          const trendColor =
+            stat.trend === 'up' ? 'text-emerald-600'
+            : stat.trend === 'up-warn' ? 'text-rose-600'
+            : 'text-neutral-400'
           return (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-neutral-200 bg-white p-4 shadow-soft dark:border-neutral-800 dark:bg-neutral-900"
-            >
+            <Card key={stat.label} padding="p-4">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs text-neutral-500">{stat.label}</span>
-                <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${COLOR_MAP[stat.color]}`}>
+                <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${COLOR_STYLES[stat.color].bg}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <div
-                className={`mt-1 flex items-center gap-1 text-xs ${
-                  stat.trend === 'up'
-                    ? stat.label === '待办任务'
-                      ? 'text-rose-600'
-                      : 'text-emerald-600'
-                    : 'text-neutral-400'
-                }`}
-              >
-                {stat.trend === 'up' &&
-                  (stat.label === '待办任务' ? (
-                    <TrendingUp className="h-3 w-3" />
-                  ) : (
-                    <TrendingUp className="h-3 w-3" />
-                  ))}
+              <div className={`mt-1 flex items-center gap-1 text-xs ${trendColor}`}>
+                {stat.trend !== 'neutral' && <TrendingUp className="h-3 w-3" />}
                 {stat.change}
               </div>
-            </div>
+            </Card>
           )
         })}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* 今日任务 */}
         <div className="lg:col-span-2">
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-soft dark:border-neutral-800 dark:bg-neutral-900">
+          <Card>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-semibold">今日任务</h3>
               <button className="flex items-center gap-1 text-xs text-accent-600 hover:underline">
@@ -137,9 +76,7 @@ export default function Dashboard() {
                       <Circle className="h-5 w-5 text-neutral-300 dark:text-neutral-600" />
                     )}
                   </button>
-                  <span
-                    className={`flex-1 text-sm ${task.done ? 'text-neutral-400 line-through' : ''}`}
-                  >
+                  <span className={`flex-1 text-sm ${task.done ? 'text-neutral-400 line-through' : ''}`}>
                     {task.title}
                   </span>
                   {task.tag && (
@@ -159,12 +96,11 @@ export default function Dashboard() {
               <CheckCircle2 className="h-3.5 w-3.5" />
               已完成 {doneCount}/{tasks.length}
             </div>
-          </div>
+          </Card>
         </div>
 
-        {/* 活动时间线 */}
         <div>
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-soft dark:border-neutral-800 dark:bg-neutral-900">
+          <Card>
             <h3 className="mb-4 font-semibold">最近动态</h3>
             <div className="space-y-4">
               {ACTIVITIES.map((activity, i) => (
@@ -190,7 +126,7 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

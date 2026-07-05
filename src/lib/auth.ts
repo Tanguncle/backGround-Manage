@@ -1,57 +1,39 @@
 import { useAuthStore } from '../store/useStore'
+import { delay, parseJwt, generateState } from '../utils/helpers'
+import { MOCK_USERS } from '../data/mockUsers'
+import type { User } from '../types'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 const GITHUB_CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID
 
 /** 是否有真实 OAuth 配置 */
-export const hasGoogleOAuth = !!GOOGLE_CLIENT_ID
-export const hasGitHubOAuth = !!GITHUB_CLIENT_ID
+export const hasGoogleOAuth: boolean = !!GOOGLE_CLIENT_ID
+export const hasGitHubOAuth: boolean = !!GITHUB_CLIENT_ID
 
-/** Mock 用户数据 */
-const MOCK_USERS = {
-  google: {
-    name: 'Alex Chen',
-    email: 'alex.chen@gmail.com',
-    avatar: 'https://i.pravatar.cc/128?img=12',
-    provider: 'google',
-  },
-  github: {
-    name: 'Dev Morgan',
-    email: 'dev.morgan@users.noreply.github.com',
-    avatar: 'https://i.pravatar.cc/128?img=15',
-    provider: 'github',
-  },
-}
-
-/**
- * 模拟登录延迟
- */
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+interface GoogleJwtPayload {
+  name: string
+  email: string
+  picture: string
 }
 
 /**
  * Google 登录
  * 真实环境使用 Google Identity Services，无配置时走 Mock
  */
-export async function loginWithGoogle() {
+export async function loginWithGoogle(): Promise<User> {
   if (hasGoogleOAuth) {
-    // 真实 OAuth 流程：加载 Google Identity Services
-    return new Promise((resolve, reject) => {
+    return new Promise<User>((resolve, reject) => {
       const script = document.createElement('script')
       script.src = 'https://accounts.google.com/gsi/client'
       script.async = true
       script.onload = () => {
         if (window.google) {
           window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: async (response) => {
+            client_id: GOOGLE_CLIENT_ID!,
+            callback: async (response: { credential: string }) => {
               try {
-                // 解码 credential JWT
-                const payload = JSON.parse(
-                  atob(response.credential.split('.')[1])
-                )
-                const user = {
+                const payload = parseJwt(response.credential) as unknown as GoogleJwtPayload
+                const user: User = {
                   name: payload.name,
                   email: payload.email,
                   avatar: payload.picture,
@@ -59,7 +41,7 @@ export async function loginWithGoogle() {
                 }
                 useAuthStore.getState().login(user)
                 resolve(user)
-              } catch (e) {
+              } catch {
                 reject(new Error('Google OAuth 解析失败'))
               }
             },
@@ -72,7 +54,6 @@ export async function loginWithGoogle() {
     })
   }
 
-  // Mock 兜底
   console.info('[Auth] 使用 Mock 模式登录 Google，请配置 VITE_GOOGLE_CLIENT_ID 启用真实 OAuth')
   await delay(800)
   const user = MOCK_USERS.google
@@ -84,12 +65,11 @@ export async function loginWithGoogle() {
  * GitHub 登录
  * 真实环境跳转 GitHub 授权页，无配置时走 Mock
  */
-export async function loginWithGitHub() {
+export async function loginWithGitHub(): Promise<User | void> {
   if (hasGitHubOAuth) {
-    // 真实 OAuth：跳转 GitHub 授权页
     const redirectUri = window.location.origin + '/auth/github/callback'
     const scope = 'read:user user:email'
-    const state = Math.random().toString(36).substring(2)
+    const state = generateState()
     sessionStorage.setItem('oauth_state', state)
     window.location.href =
       `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}` +
@@ -98,7 +78,6 @@ export async function loginWithGitHub() {
     return
   }
 
-  // Mock 兜底
   console.info('[Auth] 使用 Mock 模式登录 GitHub，请配置 VITE_GITHUB_CLIENT_ID 启用真实 OAuth')
   await delay(800)
   const user = MOCK_USERS.github
@@ -106,23 +85,17 @@ export async function loginWithGitHub() {
   return user
 }
 
-/**
- * 退出登录
- */
-export function logout() {
+/** 退出登录 */
+export function logout(): void {
   useAuthStore.getState().logout()
 }
 
-/**
- * 获取当前登录状态
- */
-export function isAuthenticated() {
+/** 获取当前登录状态 */
+export function isAuthenticated(): boolean {
   return useAuthStore.getState().isAuthenticated
 }
 
-/**
- * 获取当前用户
- */
-export function getCurrentUser() {
+/** 获取当前用户 */
+export function getCurrentUser(): User | null {
   return useAuthStore.getState().user
 }
