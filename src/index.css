@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    @apply bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 强调色 CSS 变量 - 默认 indigo */
+  :root {
+    --accent-50: #eef2ff;
+    --accent-100: #e0e7ff;
+    --accent-200: #c7d2fe;
+    --accent-300: #a5b4fc;
+    --accent-400: #818cf8;
+    --accent-500: #6366f1;
+    --accent-600: #4f46e5;
+    --accent-700: #4338ca;
+    --accent-800: #3730a3;
+    --accent-900: #312e81;
+  }
+
+  [data-accent='emerald'] {
+    --accent-50: #ecfdf5; --accent-100: #d1fae5; --accent-200: #a7f3d0;
+    --accent-300: #6ee7b7; --accent-400: #34d399; --accent-500: #10b981;
+    --accent-600: #059669; --accent-700: #047857; --accent-800: #065f46;
+    --accent-900: #064e3b;
+  }
+
+  [data-accent='rose'] {
+    --accent-50: #fff1f2; --accent-100: #ffe4e6; --accent-200: #fecdd3;
+    --accent-300: #fda4af; --accent-400: #fb7185; --accent-500: #f43f5e;
+    --accent-600: #e11d48; --accent-700: #be123c; --accent-800: #9f1239;
+    --accent-900: #881337;
+  }
+
+  [data-accent='amber'] {
+    --accent-50: #fffbeb; --accent-100: #fef3c7; --accent-200: #fde68a;
+    --accent-300: #fcd34d; --accent-400: #fbbf24; --accent-500: #f59e0b;
+    --accent-600: #d97706; --accent-700: #b45309; --accent-800: #92400e;
+    --accent-900: #78350f;
+  }
+
+  [data-accent='sky'] {
+    --accent-50: #f0f9ff; --accent-100: #e0f2fe; --accent-200: #bae6fd;
+    --accent-300: #7dd3fc; --accent-400: #38bdf8; --accent-500: #0ea5e9;
+    --accent-600: #0284c7; --accent-700: #0369a1; --accent-800: #075985;
+    --accent-900: #0c4a6e;
+  }
+}
+
+@layer components {
+  .bg-accent { background-color: var(--accent-600); }
+  .bg-accent-50 { background-color: var(--accent-50); }
+  .bg-accent-100 { background-color: var(--accent-100); }
+  .bg-accent-600 { background-color: var(--accent-600); }
+  .bg-accent-700 { background-color: var(--accent-700); }
+  .text-accent { color: var(--accent-600); }
+  .text-accent-300 { color: var(--accent-300); }
+  .text-accent-600 { color: var(--accent-600); }
+  .text-accent-700 { color: var(--accent-700); }
+  .border-accent { border-color: var(--accent-500); }
+  .ring-accent { --tw-ring-color: var(--accent-500); }
+  .hover\:bg-accent-50:hover { background-color: var(--accent-50); }
+  .hover\:bg-accent-700:hover { background-color: var(--accent-700); }
+  .dark .dark\:bg-accent-900\/30 { background-color: rgb(from var(--accent-900) r g b / 30%); }
+  .dark .dark\:bg-accent-900\/40 { background-color: rgb(from var(--accent-900) r g b / 40%); }
+  .dark .dark\:text-accent-300 { color: var(--accent-300); }
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(0 0 0 / 0.12);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(0 0 0 / 0.2);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.12);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.2);
+}
